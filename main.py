@@ -18,6 +18,19 @@ MAX_CHARS = 200
 
 
 def main() -> int:
+    # The gate requires one single line: an embedded newline or carriage
+    # return would split the entry into two lines, so reject it outright
+    # instead of relying on strip(), which only touches the ends.
+    if "\n" in LINE or "\r" in LINE:
+        print("error: line contains an embedded newline", file=sys.stderr)
+        return 1
+    # A trailing space or tab would survive into the file if we only
+    # stripped the copy we write; check the raw line directly so a
+    # trailing-whitespace typo in the constant is caught, not hidden.
+    if LINE != LINE.rstrip():
+        print("error: line ends with trailing whitespace", file=sys.stderr)
+        return 1
+
     line = LINE.strip()
 
     if not line:
